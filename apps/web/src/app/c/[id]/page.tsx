@@ -221,7 +221,7 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
           <SectionHead title="Reinscriptions" meta={`${counter.siblings.length} on this asset`} />
           <p className="mb-4 max-w-[62ch] text-sm text-dim">
             One asset can carry many counters. Each reinscription earns its own permanent number;
-            the lowest is the original. Nothing is renumbered, ever.
+            the latest is the one the asset shows. Nothing is renumbered, ever.
           </p>
           <div className="flex flex-wrap gap-2">
             {counter.siblings.map((s) => (

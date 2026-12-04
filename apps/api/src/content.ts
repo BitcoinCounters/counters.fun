@@ -26,15 +26,25 @@ import { one } from "#api/db";
 import { CountersServer } from "#api/upstream/counters-server";
 
 /**
- * Deny everything, then allow only what a self-contained document needs:
- * inline styles and scripts it carried on chain, plus data: images. No
- * `connect-src`, so no fetch, XHR or WebSocket. `sandbox` without
- * `allow-same-origin` puts the document in an opaque origin, which also
- * denies it storage.
+ * Deny everything, then allow only what a document made of on-chain files
+ * needs: inline styles and scripts it carried on chain, data: images, and
+ * `connect-src` for this site's own `/content/` and nothing else — so a
+ * counter can fetch other counters' bytes (a player and the pieces of its
+ * video, STEAMWILLIE.END.1 #1470) and still reach no server that is not
+ * re-serving a Bitcoin block. `sandbox` without `allow-same-origin` puts the
+ * document in an opaque origin, which also denies it storage.
  */
 function sandboxCsp(frameAncestors: string): string {
+  // The site's origins are the ones allowed to frame it. A keyword source
+  // ('self') takes no path, so the development default stays unnarrowed.
+  const content = frameAncestors
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((origin) => (origin.startsWith("'") ? origin : `${origin.replace(/\/+$/, "")}/content/`))
+    .join(" ");
   return [
     "default-src 'none'",
+    `connect-src ${content}`,
     "img-src data: blob:",
     "media-src data: blob:",
     "font-src data:",

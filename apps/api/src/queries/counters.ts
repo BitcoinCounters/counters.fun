@@ -30,9 +30,13 @@ const ON_CHAIN = `c.is_pointer_like = 0 AND c.size > 0`;
 const NOT_AN_LP_TOKEN = `NOT EXISTS (SELECT 1 FROM pools lp WHERE lp.lp_asset = c.asset)`;
 
 /** One row per asset: a reinscribed asset has several counters, and the
- *  original (lowest number) is the one that represents it. */
-const ORIGINAL_ONLY = `c.number = (SELECT MIN(c2.number) FROM counters c2
-                                    WHERE c2.asset = c.asset AND c2.is_pointer_like = 0)`;
+ *  latest (highest number) is the one that represents it — as the latest
+ *  issuance's description is the asset's description on Counterparty. An
+ *  asset built in parts ends on the file that plays them: STEAMWILLIE.END.1
+ *  is four pieces of video (#932, #1376–8) and then the page that joins them
+ *  (#1470), and only the last is something to look at. */
+const LATEST_ONLY = `c.number = (SELECT MAX(c2.number) FROM counters c2
+                                  WHERE c2.asset = c.asset AND c2.is_pointer_like = 0)`;
 
 export interface CounterRow {
   number: number;
@@ -234,7 +238,7 @@ export function pooledCounters(
        FROM counters c
        JOIN pools p ON p.token_asset = c.asset
       WHERE ${ON_CHAIN}
-        AND ${ORIGINAL_ONLY}
+        AND ${LATEST_ONLY}
       ORDER BY ${POOLED_ORDER[sort]}
       LIMIT ?1`,
     limit,
@@ -254,7 +258,7 @@ export function unpooledCounters(db: D1Database, limit = 100, before?: number): 
        FROM counters c
       WHERE ${ON_CHAIN}
         AND ${NOT_AN_LP_TOKEN}
-        AND ${ORIGINAL_ONLY}
+        AND ${LATEST_ONLY}
         AND c.number < ?1
         AND NOT EXISTS (SELECT 1 FROM pools p WHERE p.token_asset = c.asset)
       ORDER BY c.number DESC
@@ -297,7 +301,7 @@ const OFFERS = `
       WHERE l.kind = ?1
         AND ${ON_CHAIN}
         AND ${NOT_AN_LP_TOKEN}
-        AND ${ORIGINAL_ONLY}
+        AND ${LATEST_ONLY}
         AND (l.side = 'ask'
              OR NOT EXISTS (SELECT 1 FROM listings a WHERE a.id = l.id AND a.side = 'ask'))`;
 
@@ -392,7 +396,7 @@ export async function venueCounts(db: D1Database, priced?: readonly PriceClass[]
       db,
       `SELECT COUNT(*) AS n FROM counters c
          JOIN pools p ON p.token_asset = c.asset
-        WHERE ${ON_CHAIN} AND ${ORIGINAL_ONLY}`,
+        WHERE ${ON_CHAIN} AND ${LATEST_ONLY}`,
     ),
     // The DEX count follows the filter: it is what the toggle says is there
     // to see, and the pager's total.
@@ -467,13 +471,13 @@ export function counterByNumber(db: D1Database, number: number): Promise<Counter
   );
 }
 
-/** One counter by asset — the original (lowest-numbered) inscription on it. */
+/** One counter by asset — the latest (highest-numbered) inscription on it. */
 export function counterByAsset(db: D1Database, asset: string): Promise<CounterRow | null> {
   return one<CounterRow>(
     db,
     `SELECT ${COUNTER_COLUMNS} FROM counters c
       WHERE c.asset = ?1 AND ${ON_CHAIN}
-      ORDER BY c.number ASC LIMIT 1`,
+      ORDER BY c.number DESC LIMIT 1`,
     asset,
   );
 }
@@ -510,7 +514,7 @@ export function heaviestCounters(db: D1Database, limit = 50): Promise<CounterRow
   return q<CounterRow>(
     db,
     `SELECT ${COUNTER_COLUMNS} FROM counters c
-      WHERE ${ON_CHAIN} AND ${NOT_AN_LP_TOKEN} AND ${ORIGINAL_ONLY}
+      WHERE ${ON_CHAIN} AND ${NOT_AN_LP_TOKEN} AND ${LATEST_ONLY}
       ORDER BY c.size DESC
       LIMIT ?1`,
     limit,
@@ -573,7 +577,7 @@ export async function stats(db: D1Database): Promise<Stats> {
 
 /**
  * Counters whose asset name contains `q`, or the counter with that number.
- * On-chain only, originals only, LP tokens excluded — the same rules as the
+ * On-chain only, one (the latest) per asset, LP tokens excluded — the same rules as the
  * listings, because a search result is a listing of one.
  */
 export function searchCounters(db: D1Database, q: string, limit = 8): Promise<CounterRow[]> {
@@ -584,7 +588,7 @@ export function searchCounters(db: D1Database, q: string, limit = 8): Promise<Co
     `SELECT ${COUNTER_COLUMNS} FROM counters c
       WHERE ${ON_CHAIN}
         AND ${NOT_AN_LP_TOKEN}
-        AND ${ORIGINAL_ONLY}
+        AND ${LATEST_ONLY}
         AND (c.asset LIKE ?1 OR c.asset_longname LIKE ?1 OR c.number = ?2)
       ORDER BY CASE WHEN c.number = ?2 THEN 0 WHEN c.asset LIKE ?3 THEN 1 ELSE 2 END, c.number DESC
       LIMIT ?4`,

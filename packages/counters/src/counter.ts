@@ -156,7 +156,7 @@ export function undisplayableReason(
  * `stamp` is the one mode whose bytes are not the bytes on chain. See
  * {@link renderMode}.
  */
-export type RenderMode = "image" | "stamp" | "sandbox" | "text" | "document" | "none";
+export type RenderMode = "image" | "stamp" | "sandbox" | "text" | "document" | "binary" | "none";
 
 const IMAGE_TYPES = new Set([
   "image/png",
@@ -208,6 +208,12 @@ export function renderMode(
   // Audio and video have their own elements, but they are still opaque
   // binaries that a card cannot usefully show a frame of.
   if (mime.startsWith("audio/") || mime.startsWith("video/")) return "document";
+  // Bytes that declare no format. A frame has nothing to do with them: one
+  // browser offers a download the sandbox then blocks, another sniffs the
+  // container and reports a corrupt video (the STEAMWILLIE segments, #891 on,
+  // are MP4 fragments of one film, not files that play alone). Named and
+  // weighed, on a card and on a page alike.
+  if (mime === "application/octet-stream") return "binary";
   return "sandbox";
 }
 

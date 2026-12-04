@@ -263,7 +263,7 @@ export const copy = {
     reinscriptions: {
       title: "Reinscriptions",
       meta: (count: number) => `${count} on this asset`,
-      body: "One asset can carry many counters. Each reinscription earns its own permanent number; the lowest is the original. Nothing is renumbered, ever.",
+      body: "One asset can carry many counters. Each reinscription earns its own permanent number; the latest is the one the asset shows. Nothing is renumbered, ever.",
     },
   },
 

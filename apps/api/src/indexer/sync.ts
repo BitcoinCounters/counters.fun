@@ -48,7 +48,7 @@ export async function sync(env: Env): Promise<SyncReport> {
   const [status, tip] = await Promise.all([counters.status(), cp.tip()]);
 
   const written = {
-    counters: await syncCounters(env.DB, counters, status.count),
+    counters: await syncCounters(env.DB, counters, status.count, env.CONTENT),
     pools: 0,
     fairminters: 0,
     snapshots: 0,
@@ -97,6 +97,8 @@ async function syncCounters(
   db: D1Database,
   server: CountersServer,
   upstreamCount: number,
+  content?: R2Bucket,
+  rebuilt = false,
 ): Promise<number> {
   const highest = await one<{ n: number | null }>(db, `SELECT MAX(number) AS n FROM counters`);
   const known = highest?.n ?? -1;
@@ -144,16 +146,28 @@ async function syncCounters(
 
   // A number names one reveal forever, so a server that puts a different
   // reveal at a number this table already holds is not the index the table
-  // was built from — and everything above the first disagreement is numbered
-  // by the same different rule. Nothing from such a walk is stored.
+  // was built from. Nothing here is the record of anything — every row is a
+  // copy of what the server reads from the chain — so the copy is dropped and
+  // taken again, whole, in this same tick. Once: a second disagreement, on a
+  // table just filled from the same server, is a server contradicting itself,
+  // and nothing from that walk is stored.
   const disputed = await renumbered(db, fetched);
   await setState(db, "counters_renumbered", disputed === null ? "" : String(disputed));
   if (disputed !== null) {
+    if (rebuilt) {
+      console.error(
+        `[sync] counters server disagrees with a table just rebuilt from it, at #${disputed}; ` +
+          `no counters written.`,
+      );
+      return 0;
+    }
     console.error(
-      `[sync] counters server disagrees with the stored numbering at #${disputed}; ` +
-        `no counters written. Numbers are immutable — check COUNTERS_API_BASE.`,
+      `[sync] counters server disagrees with the stored index at #${disputed}; ` +
+        `rebuilding the counters table from it.`,
     );
-    return 0;
+    await forgetCounters(db, content);
+    await setState(db, "counters_rebuilt", String(Date.now()));
+    return syncCounters(db, server, upstreamCount, content, true);
   }
 
   if (fetched.length > 0) await upsertCounters(db, fetched);
@@ -245,8 +259,15 @@ async function syncDelegates(
  * block order numbered MEMENOME #162 instead of #160 and shifted everything
  * after it; one sync against it left #215 FAKEBANG with DEGENT.1's supply of
  * one unit — a market cap of zero — and #160 MEMENOME rendering GREENER's
- * file. The walk is newest-first and a shift moves every later number, so the
- * newest rows already held are always among the ones that show it.
+ * file.
+ *
+ * The walk is newest-first and only reaches the newest rows, and a shift is
+ * not always visible there: when the reference indexer was rebuilt on
+ * Counterparty 11.5.0 it dropped sixteen counters and gained sixteen, so
+ * #160–#562 named different reveals and every number from #563 up named the
+ * same one as before. For weeks this table served the old 403. The rolling
+ * hash is what sees it — each counter's commits to every counter before it,
+ * so a change anywhere below shows in the newest row, whatever its txid.
  */
 async function renumbered(db: D1Database, fresh: Counter[]): Promise<number | null> {
   if (fresh.length === 0) return null;
@@ -258,9 +279,9 @@ async function renumbered(db: D1Database, fresh: Counter[]): Promise<number | nu
   }
   const stored = new Map(
     (
-      await q<{ number: number; txid: string; msg_index: number }>(
+      await q<{ number: number; txid: string; msg_index: number; rolling_hash: string | null }>(
         db,
-        `SELECT number, txid, msg_index FROM counters WHERE number BETWEEN ?1 AND ?2`,
+        `SELECT number, txid, msg_index, rolling_hash FROM counters WHERE number BETWEEN ?1 AND ?2`,
         low,
         high,
       )
@@ -271,11 +292,38 @@ async function renumbered(db: D1Database, fresh: Counter[]): Promise<number | nu
   for (const c of fresh) {
     const row = stored.get(c.number);
     if (!row) continue;
-    if (row.txid !== c.txid || row.msg_index !== c.msg_index) {
+    const history = row.rolling_hash && c.rolling_hash ? row.rolling_hash !== c.rolling_hash : false;
+    if (row.txid !== c.txid || row.msg_index !== c.msg_index || history) {
       if (first === null || c.number < first) first = c.number;
     }
   }
   return first;
+}
+
+/**
+ * Drop everything held by counter number, so the next walk is a cold one.
+ *
+ * The cached bytes go too. An object is keyed by the sha256 its row declared
+ * and filled from `/content/<number>`; a row that named the wrong reveal
+ * stored one counter's bytes under another's hash, and that object would
+ * outlive the row. Pools, matches and listings are keyed by asset and stay.
+ */
+async function forgetCounters(db: D1Database, content?: R2Bucket): Promise<void> {
+  await db.batch([
+    db.prepare(`DELETE FROM delegates`),
+    db.prepare(`DELETE FROM counters`),
+    db.prepare(`DELETE FROM chain_state WHERE key = 'delegates_seeded'`),
+  ]);
+  if (!content) return;
+  try {
+    for (let page = 0; page < 100; page += 1) {
+      const listed = await content.list({ limit: 500 });
+      if (listed.objects.length === 0) break;
+      await content.delete(listed.objects.map((o) => o.key));
+    }
+  } catch (cause) {
+    console.error("[sync] content cache not cleared:", (cause as Error).message);
+  }
 }
 
 /**
@@ -878,7 +926,7 @@ async function syncFairminters(db: D1Database, cp: Counterparty): Promise<number
   await db
     .prepare(
       `UPDATE fairminters SET counter_number = (
-         SELECT MIN(c.number) FROM counters c
+         SELECT MAX(c.number) FROM counters c
          WHERE c.asset = fairminters.asset AND c.is_pointer_like = 0
        )`,
     )

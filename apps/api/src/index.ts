@@ -40,6 +40,17 @@ app.route("/", countersRoutes());
 app.get("/content/:n{[0-9]+}", (c) =>
   serveContent(c.env, c.executionCtx, c.req.raw, Number(c.req.param("n")), "content"),
 );
+/** The same bytes by inscription id (`<txid>i<msg_index>`), which is how one
+ *  on-chain file names another: a player fetching the pieces of its video
+ *  cannot know the numbers they were given. */
+app.get("/content/:id{[0-9a-f]{64}i[0-9]+}", async (c) => {
+  const [txid, index] = c.req.param("id").split("i");
+  const row = await c.env.DB.prepare(`SELECT number FROM counters WHERE txid = ?1 AND msg_index = ?2`)
+    .bind(txid, Number(index))
+    .first<{ number: number }>();
+  if (!row) return new Response("unknown counter", { status: 404 });
+  return serveContent(c.env, c.executionCtx, c.req.raw, row.number, "content");
+});
 app.get("/preview/:n{[0-9]+}", (c) =>
   serveContent(c.env, c.executionCtx, c.req.raw, Number(c.req.param("n")), "preview"),
 );
