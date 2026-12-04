@@ -160,6 +160,10 @@ export function CounterContent({
     );
   }
 
+  if (mode === "binary") {
+    return <Opaque contentType={shown.contentType} size={shown.size} className={className} />;
+  }
+
   if (mode === "document") {
     // A PDF or an audio file in a frame is a browser toolbar, not the file.
     // Cards get an honest placeholder; the detail page gets the real viewer.

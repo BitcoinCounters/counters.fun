@@ -261,7 +261,7 @@ export function countersRoutes(): ReadApp {
       `SELECT m.*, c.number AS counter_number, c.content_type
          FROM pool_matches m
          JOIN counters c ON c.asset = m.token_asset AND c.is_pointer_like = 0
-        WHERE c.number = (SELECT MIN(c2.number) FROM counters c2
+        WHERE c.number = (SELECT MAX(c2.number) FROM counters c2
                            WHERE c2.asset = c.asset AND c2.is_pointer_like = 0)
         ORDER BY m.block_index DESC
         LIMIT ?1`,

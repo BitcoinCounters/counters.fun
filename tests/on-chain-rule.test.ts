@@ -102,6 +102,8 @@ describe("the on-chain rule", () => {
     expect(renderMode({ ...base, content_type: "application/pdf" })).toBe("document");
     expect(renderMode({ ...base, content_type: "audio/opus" })).toBe("document");
     expect(renderMode({ ...base, content_type: "video/mp4" })).toBe("document");
+    // No declared format: never framed, or a browser guesses at it.
+    expect(renderMode({ ...base, content_type: "application/octet-stream" })).toBe("binary");
 
     // MIME parameters must not defeat the match — Core's extended MIME support
     // explicitly tolerates them (`audio/ogg;codecs=opus`).

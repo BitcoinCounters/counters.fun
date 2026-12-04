@@ -87,7 +87,9 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
     <>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 py-10 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <Link href={`/c/${counter.number}`} className="holo-border hover-pop block min-w-0 overflow-hidden rounded-2xl">
+          {/* Not a link: the counter may be a player or a program, and a
+              click on it belongs to it. The link to its page is below. */}
+          <div className="holo-border block min-w-0 overflow-hidden rounded-2xl">
             <div className="counter-stage aspect-square">
               <CounterContent
                 number={counter.number}
@@ -98,9 +100,10 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
                 stampMime={counter.stamp_mime}
                 body={counter.body}
                 delegate={counter.delegate}
+                interactive
               />
             </div>
-          </Link>
+          </div>
           <Link href={`/c/${counter.number}`} className="font-mono text-[11px] text-copper underline-offset-2 hover:underline">
             {t.counterLink(counter.number)} →
           </Link>
