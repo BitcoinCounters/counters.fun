@@ -85,19 +85,32 @@ export function fmtAsk(price: number | null, asset: string): string {
 }
 
 /**
- * A price per kilobyte, in the price's own unit: `224.70 XCP / KB`,
- * `1.23k XCP / KB`, `0.00017 BTC / KB`. Values run from fractions to
- * thousands, so the scale follows the number; under one it reads as a price
- * does (satoshi places for BTC).
+ * A price per kilobyte: `224.70 XCP`, `1.23k XCP`, `199 sats`. The label
+ * beside it already says "per KB", so the figure does not repeat it.
+ * Values run from fractions to thousands, so the scale follows the number.
+ *
+ * A BTC price is given in sats. Per kilobyte it is almost always a small
+ * fraction of a coin — `0.00000199 BTC / KB` is six zeros to count before
+ * the figure — and a sat is the unit bytes on Bitcoin are already priced in.
  */
 export function fmtPerKb(value: number | null, unit: string): string {
   if (value === null || !Number.isFinite(value) || value <= 0) return "—";
+  if (unit === "BTC") {
+    const sats = value * 1e8;
+    const num =
+      sats >= 1e9 ? `${(sats / 1e9).toFixed(2)}B`
+      : sats >= 1e6 ? `${(sats / 1e6).toFixed(2)}M`
+      : sats >= 100 ? Math.round(sats).toLocaleString("en-US")
+      : sats >= 1 ? sats.toFixed(2).replace(/\.?0+$/, "")
+      : sats.toPrecision(2).replace(/\.?0+$/, "");
+    return `${num} sats`;
+  }
   const num =
     value >= 1e6 ? `${(value / 1e6).toFixed(2)}M`
     : value >= 1e3 ? `${(value / 1e3).toFixed(2)}k`
     : value >= 1 ? value.toFixed(2)
     : fmtAsk(value, unit).slice(0, -(unit.length + 1));
-  return `${num} ${unit} / KB`;
+  return `${num} ${unit}`;
 }
 
 /** Signed percentage change, or null when there is no baseline to compare to. */

@@ -61,9 +61,12 @@ export function OrderRows({ offers }: { offers: Offer[] }) {
           <span className="truncate text-right font-mono text-[12px] text-ink">
             {fmtAsk(offer.offer_price, offer.offer_asset)}
             <span className="block truncate text-[10px] text-faint">
-              {fmtPerKb(
-                pricePerKb(offer.offer_price, circulatingSupply(offer.supply ?? 0, offer.burned), offer.divisible === 1, offer.asset_bytes ?? offer.size),
-                offer.offer_asset,
+              {/* No "per KB" label on a row, so the figure carries it. */}
+              {perKbLine(
+                fmtPerKb(
+                  pricePerKb(offer.offer_price, circulatingSupply(offer.supply ?? 0, offer.burned), offer.divisible === 1, offer.asset_bytes ?? offer.size),
+                  offer.offer_asset,
+                ),
               )}
             </span>
           </span>
@@ -145,4 +148,8 @@ function Thumb({ offer }: { offer: Offer }) {
       {mimeTag(shown.contentType).slice(0, 4)}
     </span>
   );
+}
+
+function perKbLine(figure: string): string {
+  return figure === "—" ? figure : `${figure} / KB`;
 }
