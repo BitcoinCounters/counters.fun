@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { trunc } from "@/lib/format";
+import { copy } from "@content/copy";
 
 /**
  * Connect, over either wallet.
@@ -14,8 +15,14 @@ import { trunc } from "@/lib/format";
  * thing to offer someone who has neither.
  */
 export function WalletButton() {
-  const { available, account, adapter, connect, disconnect, connecting, error } = useWallet();
-  const [open, setOpen] = useState(false);
+  const { available, account, adapter, connect, disconnect, connecting, error, restoring, chooserOpen, openChooser, closeChooser } =
+    useWallet();
+  // The menu's state lives in the wallet context: this is the one place to
+  // connect, and a form elsewhere on the page opens it rather than drawing
+  // a second list of wallets.
+  const open = chooserOpen;
+  const setOpen = (next: boolean | ((v: boolean) => boolean)) =>
+    (typeof next === "function" ? next(open) : next) ? openChooser() : closeChooser();
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -72,6 +79,19 @@ export function WalletButton() {
     );
   }
 
+  // A remembered wallet has not answered yet. Saying "connect" here is how a
+  // connected visitor came to look logged out on every page load.
+  if (restoring) {
+    return (
+      <div
+        aria-busy
+        className="rounded-lg border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint"
+      >
+        {copy.wallet.restoring}
+      </div>
+    );
+  }
+
   return (
     <div className="relative" ref={box}>
       <button
@@ -111,6 +131,9 @@ export function WalletButton() {
               {error}
             </div>
           )}
+          <div className="border-t border-line2 px-3 py-2 text-[10px] leading-relaxed text-faint">
+            {copy.wallet.chooseNote}
+          </div>
         </Menu>
       )}
     </div>

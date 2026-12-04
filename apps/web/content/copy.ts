@@ -717,6 +717,7 @@ export const copy = {
   wallet: {
     connect: "connect",
     connecting: "connecting…",
+    restoring: "wallet…",
     retry: "retry",
     disconnect: "disconnect",
     install: "install",
