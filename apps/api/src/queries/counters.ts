@@ -75,6 +75,10 @@ export interface CounterRow {
   teleburned: number | null;
   /** The asset's on-chain bytes over every counter it carries, for price per KB. */
   asset_bytes: number;
+  /** The asset's lowest counter number — the one it has always had — and how
+   *  many counters it carries. A listing shows the first and counts the rest. */
+  first_number: number;
+  counter_count: number;
 }
 
 /** What a delegate renders instead of its own body — see 0004_delegates. */
@@ -168,7 +172,11 @@ const COUNTER_COLUMNS = `
   c.rolling_hash, c.supply, c.divisible, c.locked, c.burned, c.fee,
   c.tx_size, c.body, c.block_time, c.launchpad,
   c.teleburn_address, c.teleburn_owner, c.teleburn_supply, c.teleburned,
-  ${ASSET_BYTES} AS asset_bytes`;
+  ${ASSET_BYTES} AS asset_bytes,
+  (SELECT MIN(c2.number) FROM counters c2
+    WHERE c2.asset = c.asset AND c2.is_pointer_like = 0) AS first_number,
+  (SELECT COUNT(*) FROM counters c2
+    WHERE c2.asset = c.asset AND c2.is_pointer_like = 0) AS counter_count`;
 
 export type PooledSort =
   | "liquidity"

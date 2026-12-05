@@ -5,6 +5,7 @@ import type { Offer } from "@/lib/api";
 import { contentUrl, stampUrl } from "@/lib/constants";
 import { fmtAsk, fmtCompact, fmtPerKb, mimeTag, shortMime } from "@/lib/format";
 import { Meter } from "@/components/meter";
+import { MoreCounters } from "@/components/counter-card";
 import { rendered } from "@/components/counter-content";
 import { copy } from "@content/copy";
 
@@ -43,7 +44,8 @@ export function OrderRows({ offers }: { offers: Offer[] }) {
         >
           <Thumb offer={offer} />
           <span className="flex min-w-0 items-center gap-2">
-            <Meter value={offer.number} size={11} />
+            <Meter value={offer.first_number ?? offer.number} size={11} />
+            <MoreCounters count={offer.counter_count} />
             <span className="truncate font-mono text-[13px] text-copper2">{offer.asset}</span>
             {offer.has_pool === 1 && (
               <span className="hidden shrink-0 font-mono text-[9.5px] uppercase tracking-[0.12em] text-patina lg:inline">

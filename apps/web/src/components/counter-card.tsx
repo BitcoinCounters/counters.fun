@@ -37,6 +37,16 @@ function cardBody(body: string | null): string | null {
   return body && body.length > CARD_BODY_CHARS ? `${body.slice(0, CARD_BODY_CHARS)}…` : body;
 }
 
+/** `+4` beside a number: the other counters on the same asset. */
+export function MoreCounters({ count }: { count: number | null | undefined }) {
+  if (!count || count < 2) return null;
+  return (
+    <span className="font-mono text-[10px] text-faint" title={`${count} counters on this asset`}>
+      +{count - 1}
+    </span>
+  );
+}
+
 function Shell({
   counter,
   href = `/c/${counter.number}`,
@@ -83,8 +93,14 @@ function Shell({
 
       <div className="flex flex-col gap-2 p-3">
         <div className="flex items-center justify-between gap-2">
-          <Meter value={counter.number} size={13} />
-          <span className="font-mono text-[10px] text-faint">{fmtSize(counter.size)}</span>
+          {/* The asset's first number, which never changes, and how many
+              more counters it carries; the weight is all of them, as the
+              price per KB is. */}
+          <span className="flex min-w-0 items-center gap-1.5">
+            <Meter value={counter.first_number ?? counter.number} size={13} />
+            <MoreCounters count={counter.counter_count} />
+          </span>
+          <span className="font-mono text-[10px] text-faint">{fmtSize(counter.asset_bytes || counter.size)}</span>
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="truncate font-mono text-[13px] text-copper2">{counter.asset}</span>
