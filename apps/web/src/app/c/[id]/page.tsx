@@ -304,7 +304,11 @@ function PoolPanel({
 function NoPoolPanel({ asset }: { asset: string }) {
   return (
     <div className="rounded-2xl border border-dashed border-line bg-card/40 p-5">
-      <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-faint">no pool</p>
+      <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-faint">no pool</p>
+      <p className="mb-4 max-w-[52ch] text-sm text-dim">
+        Nobody has opened an XCP pool for this counter. The first deposit sets the price — there is
+        no ratio to match until one exists.
+      </p>
       <Link
         href={`/pool/create?asset=${encodeURIComponent(asset)}`}
         className="inline-block rounded-xl border border-copper bg-copper-ghost px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em] text-copper2 transition-colors hover:bg-copper hover:text-bg"
