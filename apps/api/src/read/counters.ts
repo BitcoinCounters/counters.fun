@@ -196,8 +196,14 @@ export function countersRoutes(): ReadApp {
     const assetName = listing?.token_asset ?? live?.asset_info?.asset_longname ?? live!.asset;
     const counter = await counterByAsset(c.env.DB, assetName.toUpperCase());
     if (!counter) return c.json({ error: "not found" }, 404);
-    const [withDelegate] = await withDelegates(c.env.DB, [counter]);
-    return J(c, { result: { id: hash, listing, live, counter: withDelegate } }, 30);
+    // Every counter on the asset, lowest first: the page names the asset by
+    // its first number and lists the rest behind it.
+    const [[withDelegate], siblings] = await Promise.all([
+      withDelegates(c.env.DB, [counter]),
+      counterSiblings(c.env.DB, counter.asset),
+    ]);
+    const numbers = siblings.map((s) => s.number);
+    return J(c, { result: { id: hash, listing, live, counter: withDelegate, numbers } }, 30);
   });
 
   /** Reserve snapshots for the chart. */

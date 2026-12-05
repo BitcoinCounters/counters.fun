@@ -507,7 +507,7 @@ export const copy = {
   dispenser: {
     eyebrow: "dispenser",
     figures: {
-      price: "price per unit",
+      price: "price",
       perKb: "per KB",
       perLot: "per lot",
       remaining: "remaining",
@@ -525,6 +525,7 @@ export const copy = {
       hash: "opening tx",
     },
     counterLink: (number: number) => `counter #${number} — pool, offers, provenance`,
+    moreCounters: (count: number) => `+ ${count} more`,
     note: "Listed on Counterparty by its operator, not by this site. A dispenser vends on payment: pay its address the price of a lot and consensus delivers the lot in the block the payment confirms in.",
     closed: "This dispenser is closed. What it still held went back to its operator; nothing can be bought from it.",
     closing: "This dispenser is closing: it still vends for a few blocks, then returns what is left to its operator.",
