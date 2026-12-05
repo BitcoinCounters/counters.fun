@@ -113,9 +113,12 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
           <div>
             <div className="mb-3 flex items-center gap-3">
               <Meter value={counter.number} size={22} />
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-faint">{t.eyebrow}</span>
             </div>
-            <h1 className="font-mono text-3xl font-semibold text-copper2">{counter.asset}</h1>
+            {/* The asset first, then what this page is about it. */}
+            <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-3xl font-semibold text-copper2">
+              <span className="min-w-0 break-all">{counter.asset}</span>
+              <span className="text-[11px] font-normal uppercase tracking-[0.16em] text-faint">{t.eyebrow}</span>
+            </h1>
             <p className="mt-2 text-sm text-dim">
               {lot
                 ? t.summary(fmtQty(lot.receive, divisible), counter.asset, `${fmtQty(lot.pay, true)} BTC`)
