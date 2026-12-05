@@ -506,8 +506,6 @@ export const copy = {
    */
   dispenser: {
     eyebrow: "dispenser",
-    summary: (lot: string, asset: string, price: string) => `Vends ${lot} ${asset} per payment of ${price}.`,
-    summaryListingOnly: (price: string, asset: string) => `Asks ${price} per ${asset}.`,
     figures: {
       price: "price per unit",
       perKb: "per KB",
