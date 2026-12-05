@@ -514,7 +514,6 @@ export const copy = {
       hash: "opening tx",
     },
     counters: (count: number) => (count === 1 ? "counter" : "counters"),
-    gallery: (number: number) => `counter #${number} on counters.gallery`,
     moreCounters: (count: number) => `+ ${count} more`,
     note: "Listed on Counterparty by its operator, not by this site. A dispenser vends on payment: pay its address the price of a lot and consensus delivers the lot in the block the payment confirms in.",
     closed: "This dispenser is closed. What it still held went back to its operator; nothing can be bought from it.",

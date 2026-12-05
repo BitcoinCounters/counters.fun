@@ -78,7 +78,7 @@ export function AssetCounters({ asset, counters, initial }: { asset: string; cou
         rel="noreferrer"
         className="font-mono text-[11px] text-copper underline-offset-2 hover:underline"
       >
-        {t.gallery(shown.number)} →
+        {countersExplorerUrl(shown.number).replace(/^https?:\/\//, "")}
       </a>
     </div>
   );
