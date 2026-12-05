@@ -17,7 +17,7 @@ import { AssetCounters } from "@/components/asset-counters";
 import { BuyPanel } from "@/components/buy-panel";
 import { Meter } from "@/components/meter";
 import { Fact, Figure } from "@/components/detail-bits";
-import { fmtAsk, fmtCompact, fmtPerKb, fmtQty, trunc } from "@/lib/format";
+import { fmtAsk, fmtCompact, fmtPerKb, fmtQty, fmtSize, trunc } from "@/lib/format";
 import { SITE_URL, mempoolAddressUrl, mempoolBlockUrl, mempoolTxUrl, xcpAssetUrl } from "@/lib/constants";
 
 export const revalidate = 30;
@@ -110,6 +110,10 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
                     {t.moreCounters(others.length)}
                   </span>
                 )}
+                {/* Everything the asset carries on chain, as on its card. */}
+                <span className="ml-auto font-mono text-[11px] text-faint">
+                  {t.totalSize(fmtSize(counter.asset_bytes || counter.size))}
+                </span>
               </summary>
               {others.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2">
