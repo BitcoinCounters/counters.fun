@@ -13,12 +13,12 @@ import { circulatingSupply } from "@counters/core/counter";
 import { pricePerKb } from "@counters/core/pool";
 import { getDispenser } from "@/lib/api";
 import { copy } from "@content/copy";
-import { CounterContent } from "@/components/counter-content";
+import { AssetCounters } from "@/components/asset-counters";
 import { BuyPanel } from "@/components/buy-panel";
 import { Meter } from "@/components/meter";
 import { Fact, Figure } from "@/components/detail-bits";
 import { fmtAsk, fmtCompact, fmtPerKb, fmtQty, trunc } from "@/lib/format";
-import { SITE_URL, countersExplorerUrl, mempoolAddressUrl, mempoolBlockUrl, mempoolTxUrl, xcpAssetUrl } from "@/lib/constants";
+import { SITE_URL, mempoolAddressUrl, mempoolBlockUrl, mempoolTxUrl, xcpAssetUrl } from "@/lib/constants";
 
 export const revalidate = 30;
 
@@ -66,7 +66,11 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
   if (!d) notFound();
 
   const { counter, listing, live } = d;
-  const numbers = d.numbers?.length ? d.numbers : [counter.number];
+  // Every counter on the asset; the one the page opens on keeps its body and
+  // delegate, which the list does not carry.
+  const latest = { number: counter.number, content_type: counter.content_type, size: counter.size, stamp_mime: counter.stamp_mime, body: counter.body, delegate: counter.delegate };
+  const counters = d.counters?.length ? d.counters.map((c) => (c.number === counter.number ? latest : c)) : [latest];
+  const numbers = counters.map((c) => c.number);
   const first = numbers[0]!;
   const others = numbers.slice(1);
   const divisible = counter.divisible === 1;
@@ -89,42 +93,7 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
   return (
     <>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 py-10 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-3">
-          {/* Not a link: the counter may be a player or a program, and a
-              click on it belongs to it. The link to its page is below. */}
-          <div className="holo-border block min-w-0 overflow-hidden rounded-2xl">
-            <div className="counter-stage aspect-square">
-              <CounterContent
-                number={counter.number}
-                asset={counter.asset}
-                contentType={counter.content_type}
-                size={counter.size}
-                isPointerLike={false}
-                stampMime={counter.stamp_mime}
-                body={counter.body}
-                delegate={counter.delegate}
-                interactive
-              />
-            </div>
-          </div>
-          {/* Every counter on the asset, each on the reference explorer. */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">{t.counters(numbers.length)}</span>
-            {numbers.map((n) => (
-              <a
-                key={n}
-                href={countersExplorerUrl(n)}
-                target="_blank"
-                rel="noreferrer"
-                className={`rounded-md border px-2 py-1 font-mono text-[11px] transition-colors hover:border-copper hover:text-ink ${
-                  n === counter.number ? "border-copper/50 text-copper" : "border-line text-dim"
-                }`}
-              >
-                #{n}
-              </a>
-            ))}
-          </div>
-        </div>
+        <AssetCounters asset={counter.asset} counters={counters} initial={counter.number} />
 
         <div className="flex min-w-0 flex-col gap-6">
           <div>

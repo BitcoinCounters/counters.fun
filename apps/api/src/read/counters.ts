@@ -202,8 +202,13 @@ export function countersRoutes(): ReadApp {
       withDelegates(c.env.DB, [counter]),
       counterSiblings(c.env.DB, counter.asset),
     ]);
-    const numbers = siblings.map((s) => s.number);
-    return J(c, { result: { id: hash, listing, live, counter: withDelegate, numbers } }, 30);
+    const counters = siblings.map((s) => ({
+      number: s.number,
+      content_type: s.content_type,
+      size: s.size,
+      stamp_mime: s.stamp_mime,
+    }));
+    return J(c, { result: { id: hash, listing, live, counter: withDelegate, counters } }, 30);
   });
 
   /** Reserve snapshots for the chart. */

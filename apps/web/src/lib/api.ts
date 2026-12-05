@@ -186,9 +186,9 @@ export interface DispenserDetail {
   live: DispenserLive | null;
   /** The asset's latest counter — the file the page shows. */
   counter: CounterRow;
-  /** Every counter number on the asset, lowest first. Absent from an API
-   *  older than the page. */
-  numbers?: number[];
+  /** Every counter on the asset, lowest number first, with what drawing its
+   *  file takes. Absent from an API older than the page. */
+  counters?: { number: number; content_type: string; size: number; stamp_mime: string | null }[];
 }
 
 export interface Stats {
