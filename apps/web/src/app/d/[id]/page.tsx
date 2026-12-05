@@ -18,7 +18,7 @@ import { BuyPanel } from "@/components/buy-panel";
 import { Meter } from "@/components/meter";
 import { Fact, Figure } from "@/components/detail-bits";
 import { fmtAsk, fmtCompact, fmtPerKb, fmtQty, trunc } from "@/lib/format";
-import { SITE_URL, mempoolAddressUrl, mempoolBlockUrl, mempoolTxUrl, xcpAssetUrl } from "@/lib/constants";
+import { SITE_URL, countersExplorerUrl, mempoolAddressUrl, mempoolBlockUrl, mempoolTxUrl, xcpAssetUrl } from "@/lib/constants";
 
 export const revalidate = 30;
 
@@ -107,9 +107,23 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
               />
             </div>
           </div>
-          <Link href={`/c/${counter.number}`} className="font-mono text-[11px] text-copper underline-offset-2 hover:underline">
-            {t.counterLink(counter.number)} →
-          </Link>
+          {/* Every counter on the asset, each on the reference explorer. */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">{t.counters(numbers.length)}</span>
+            {numbers.map((n) => (
+              <a
+                key={n}
+                href={countersExplorerUrl(n)}
+                target="_blank"
+                rel="noreferrer"
+                className={`rounded-md border px-2 py-1 font-mono text-[11px] transition-colors hover:border-copper hover:text-ink ${
+                  n === counter.number ? "border-copper/50 text-copper" : "border-line text-dim"
+                }`}
+              >
+                #{n}
+              </a>
+            ))}
+          </div>
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
@@ -119,7 +133,7 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
                 joins — open behind "+ n more". */}
             <details className="group mb-3">
               <summary className="flex cursor-default list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
-                <Link href={`/c/${first}`} aria-label={t.counterLink(first)}>
+                <Link href={`/c/${first}`} aria-label={`counter #${first}`}>
                   <Meter value={first} size={22} />
                 </Link>
                 {others.length > 0 && (
