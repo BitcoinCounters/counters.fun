@@ -17,7 +17,7 @@ import { CounterContent } from "@/components/counter-content";
 import { BuyPanel } from "@/components/buy-panel";
 import { Meter } from "@/components/meter";
 import { Fact, Figure } from "@/components/detail-bits";
-import { fmtAsk, fmtCompact, fmtDate, fmtPerKb, fmtQty, trunc } from "@/lib/format";
+import { fmtAsk, fmtCompact, fmtPerKb, fmtQty, trunc } from "@/lib/format";
 import { SITE_URL, mempoolAddressUrl, mempoolBlockUrl, mempoolTxUrl, xcpAssetUrl } from "@/lib/constants";
 
 export const revalidate = 30;
@@ -182,7 +182,7 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
             {live && <Fact label={t.facts.escrowed} value={`${fmtQty(live.escrow_quantity, divisible)} ${counter.asset}`} />}
             <Fact
               label={t.facts.opened}
-              value={(live?.block_index ?? listing?.block_index ?? 0).toLocaleString("en-US") + (live?.block_time ? ` · ${fmtDate(live.block_time)}` : "")}
+              value={(live?.block_index ?? listing?.block_index ?? 0).toLocaleString("en-US")}
               href={mempoolBlockUrl(live?.block_index ?? listing?.block_index ?? 0)}
             />
             {live?.close_block_index != null && (
