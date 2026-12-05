@@ -68,7 +68,7 @@ export const copy = {
   },
 
   nav: [
-    { href: "/", label: "Pools" },
+    { href: "/", label: "Trade" },
     { href: "/mint", label: "Mint" },
     { href: "/pool/create", label: "Create LP" },
     { href: "/activity", label: "Activity" },
