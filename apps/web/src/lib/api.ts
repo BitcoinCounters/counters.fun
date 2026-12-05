@@ -48,6 +48,9 @@ export interface CounterRow {
   /** The asset's on-chain bytes over every counter it carries, for price
    *  per KB. Absent on payloads from before the API carried it. */
   asset_bytes?: number | null;
+  /** The asset's lowest counter number and how many counters it carries. */
+  first_number?: number | null;
+  counter_count?: number | null;
   /**
    * Set when this counter renders another counter's file instead of its own
    * body — RARE.PEPE.5 is 1 KB of JSON naming #219's SVG and `edition-5`.
