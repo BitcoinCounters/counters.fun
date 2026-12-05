@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { renderMode } from "@counters/core/counter";
 import { getCounter, getPool, isDisplayable, type Listing } from "@/lib/api";
 import { copy } from "@content/copy";
-import { CounterContent } from "@/components/counter-content";
+import { AssetCounters } from "@/components/asset-counters";
 import { SwapPanel } from "@/components/swap-panel";
 import { LaunchpadTag } from "@/components/launchpad-tag";
 import { Meter } from "@/components/meter";
@@ -133,6 +133,7 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
   const pool = counter.pool ? await getPool(String(counter.number)).catch(() => null) : null;
   const dexOffers = counter.listings.filter((l) => l.kind !== "dispenser");
   const dispensers = counter.listings.filter((l) => l.kind === "dispenser");
+  const own = { number: counter.number, content_type: counter.content_type, size: counter.size, stamp_mime: counter.stamp_mime, body: counter.body, delegate: counter.delegate };
   const change = pctChange(counter.pool?.price ?? null, counter.pool?.price_24h_ago ?? null);
 
   return (
@@ -141,21 +142,17 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
           a grid column's default minimum is its content's min-content width,
           and a counter's body can be one unbroken 60 KB line. */}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 py-10 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-        <div className="holo-border min-w-0 overflow-hidden rounded-2xl">
-          <div className="counter-stage aspect-square">
-            <CounterContent
-              number={counter.number}
-              asset={counter.asset}
-              contentType={counter.content_type}
-              size={counter.size}
-              isPointerLike={false}
-              stampMime={counter.stamp_mime}
-              body={counter.body}
-              delegate={counter.delegate}
-              interactive
-            />
-          </div>
-        </div>
+        {/* The file, every counter on the asset, and this one's address on
+            the reference explorer — the same block as a dispenser's page. */}
+        <AssetCounters
+          asset={counter.asset}
+          initial={counter.number}
+          counters={
+            counter.siblings.length > 0
+              ? counter.siblings.map((c) => (c.number === counter.number ? own : { number: c.number, content_type: c.content_type, size: c.size, stamp_mime: c.stamp_mime }))
+              : [own]
+          }
+        />
 
         <div className="flex min-w-0 flex-col gap-6">
           <div>
