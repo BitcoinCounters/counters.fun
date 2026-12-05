@@ -256,15 +256,6 @@ export const copy = {
       venue: "see it on xcp.io",
     },
 
-    provenance: {
-      title: "Provenance",
-      meta: "verifiable against the chain",
-    },
-    reinscriptions: {
-      title: "Reinscriptions",
-      meta: (count: number) => `${count} on this asset`,
-      body: "One asset can carry many counters. Each reinscription earns its own permanent number; the latest is the one the asset shows. Nothing is renumbered, ever.",
-    },
   },
 
   mint: {
