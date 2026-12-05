@@ -202,7 +202,6 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
               ["divisible", counter.divisible === 1 ? "yes" : "no"],
               ["locked", counter.locked === 1 ? "yes" : "no"],
               ["owner", trunc(counter.owner, 10, 8)],
-              ...teleburnRows(counter),
             ]}
           />
         </div>
@@ -419,21 +418,3 @@ function OffersPanel({
 
 /** A counter this page can show: on chain, not a pointer. */
 type Displayable = Extract<Awaited<ReturnType<typeof getCounter>>, { displayable: true }>;
-
-const yn = (v: number | null | undefined) => (v == null ? "unknown" : v === 1 ? "yes" : "no");
-
-/**
- * The burn verdict, when the index has one. `teleburned` is ownership and
- * every unit at the address plus the supply lock; anything short of that
- * is shown as the parts, never collapsed to a "no".
- */
-function teleburnRows(counter: Displayable): [string, string][] {
-  if (counter.teleburned == null && counter.teleburn_owner == null) return [];
-  if (counter.teleburned === 1) return [["teleburned", "yes"]];
-  return [
-    [
-      "teleburned",
-      `no · owner ${yn(counter.teleburn_owner)} · supply ${yn(counter.teleburn_supply)} · locked ${yn(counter.locked)}`,
-    ],
-  ];
-}
