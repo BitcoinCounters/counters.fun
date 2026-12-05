@@ -18,15 +18,18 @@ export function Figure({
   label,
   value,
   tone = "ink",
+  nowrap = false,
 }: {
   label: string;
   value: string;
   tone?: "ink" | "good" | "bad" | "faint";
+  /** Keep label and value on one line each, in a row that sizes to them. */
+  nowrap?: boolean;
 }) {
   const color =
     tone === "good" ? "text-patina" : tone === "bad" ? "text-bad" : tone === "faint" ? "text-faint" : "text-ink";
   return (
-    <div>
+    <div className={nowrap ? "whitespace-nowrap" : undefined}>
       <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
         {label}
       </div>
