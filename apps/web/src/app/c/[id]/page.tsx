@@ -175,8 +175,9 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
             </p>
           </div>
 
-          {/* A section per venue, and only the venues this counter is on. */}
-          {pool && (
+          {/* A section per venue. The pool's says so when there is none,
+              because that one can be created from here. */}
+          {pool ? (
             <PoolPanel
               pool={pool}
               change={change}
@@ -184,6 +185,8 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
               divisible={counter.divisible === 1}
               perKb={pricePerKb(pool.price, circulatingSupply(counter.supply ?? 0, counter.burned), counter.divisible === 1, counter.asset_bytes ?? counter.size)}
             />
+          ) : (
+            <NoPoolPanel asset={counter.asset} />
           )}
           {dexOffers.length > 0 && (
             <OffersPanel label={copy.counter.offers.dex} listings={dexOffers} divisible={counter.divisible === 1} />
@@ -294,6 +297,20 @@ function PoolPanel({
           add liquidity
         </Link>
       </div>
+    </div>
+  );
+}
+
+function NoPoolPanel({ asset }: { asset: string }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-line bg-card/40 p-5">
+      <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-faint">no pool</p>
+      <Link
+        href={`/pool/create?asset=${encodeURIComponent(asset)}`}
+        className="inline-block rounded-xl border border-copper bg-copper-ghost px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em] text-copper2 transition-colors hover:bg-copper hover:text-bg"
+      >
+        create the pool
+      </Link>
     </div>
   );
 }
