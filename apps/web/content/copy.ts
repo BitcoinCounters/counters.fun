@@ -507,6 +507,7 @@ export const copy = {
     facts: {
       address: "pay to",
       operator: "operator",
+      weight: "weight",
       lot: "lot size",
       escrowed: "escrowed at open",
       opened: "opened at block",

@@ -165,6 +165,7 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
           <div className="rounded-2xl border border-line bg-card p-5">
             {address && <Fact label={t.facts.address} value={trunc(address, 12, 10)} href={mempoolAddressUrl(address)} />}
             {operator && operator !== address && <Fact label={t.facts.operator} value={trunc(operator, 12, 10)} href={mempoolAddressUrl(operator)} />}
+            <Fact label={t.facts.weight} value={fmtSize(counter.asset_bytes || counter.size)} />
             {lot && <Fact label={t.facts.lot} value={`${fmtQty(lot.receive, divisible)} ${counter.asset} for ${fmtQty(lot.pay, true)} BTC`} />}
             {live && <Fact label={t.facts.escrowed} value={`${fmtQty(live.escrow_quantity, divisible)} ${counter.asset}`} />}
             <Fact
