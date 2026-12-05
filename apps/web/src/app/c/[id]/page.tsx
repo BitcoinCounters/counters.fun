@@ -8,11 +8,10 @@ import { CounterContent } from "@/components/counter-content";
 import { SwapPanel } from "@/components/swap-panel";
 import { LaunchpadTag } from "@/components/launchpad-tag";
 import { Meter } from "@/components/meter";
-import { Fact, Facts, Figure, SectionHead } from "@/components/detail-bits";
+import { Facts, Figure } from "@/components/detail-bits";
 import {
   fmtAsk,
   fmtCompact,
-  fmtDate,
   fmtPct,
   fmtPerKb,
   fmtPrice,
@@ -27,16 +26,11 @@ import {
   XCP_POOL_FEE_BPS,
   SITE_URL,
   contentUrl,
-  countersExplorerUrl,
   dispenserUrl,
-  mempoolAddressUrl,
-  mempoolBlockUrl,
-  mempoolTxUrl,
   stampUrl,
   xcpAssetUrl,
 } from "@/lib/constants";
 import { big } from "@counters/core/numeric";
-import { teleburnAddress } from "@/lib/teleburn";
 import { circulatingSupply } from "@counters/core/counter";
 import { pricePerKb } from "@counters/core/pool";
 
@@ -213,33 +207,6 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
           />
         </div>
       </div>
-
-      <Provenance counter={counter} />
-
-      {counter.siblings.length > 1 && (
-        <section className="mt-10">
-          <SectionHead title="Reinscriptions" meta={`${counter.siblings.length} on this asset`} />
-          <p className="mb-4 max-w-[62ch] text-sm text-dim">
-            One asset can carry many counters. Each reinscription earns its own permanent number;
-            the latest is the one the asset shows. Nothing is renumbered, ever.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {counter.siblings.map((s) => (
-              <Link
-                key={s.number}
-                href={`/c/${s.number}`}
-                className={`rounded-xl border px-3 py-2 font-mono text-xs transition-colors ${
-                  s.number === counter.number
-                    ? "border-copper text-copper"
-                    : "border-line text-dim hover:border-copper hover:text-ink"
-                }`}
-              >
-                #{s.number} · {shortMime(s.content_type)} · {fmtSize(s.size)}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </>
   );
 }
@@ -450,22 +417,8 @@ function OffersPanel({
   );
 }
 
-/**
- * What makes a counter a counter. None of this is metadata about the file —
- * it is the file's position in Bitcoin, which is the whole claim the protocol
- * makes.
- */
+/** A counter this page can show: on chain, not a pointer. */
 type Displayable = Extract<Awaited<ReturnType<typeof getCounter>>, { displayable: true }>;
-
-/**
- * The counters protocol's teleburn address for this counter's asset (build
- * reference v3 §10.3): derived from the asset name right here, so it is on
- * every page, with the reference indexer's copy as a check. Null only for a
- * name that is not a canonical Counterparty asset, which no counter has.
- */
-function teleburnAddressOf(counter: Displayable): string | null {
-  return teleburnAddress(counter.asset) ?? counter.teleburn_address ?? null;
-}
 
 const yn = (v: number | null | undefined) => (v == null ? "unknown" : v === 1 ? "yes" : "no");
 
@@ -484,48 +437,3 @@ function teleburnRows(counter: Displayable): [string, string][] {
     ],
   ];
 }
-
-function Provenance({ counter }: { counter: Displayable }) {
-  const teleburn = teleburnAddressOf(counter);
-  return (
-    <section className="mt-10">
-      <SectionHead title="Provenance" meta="verifiable against the chain" />
-      <div className="grid gap-x-8 gap-y-0 rounded-2xl border border-line bg-card p-5 sm:grid-cols-2">
-        <Fact label="counter number" value={String(counter.number)} />
-        <Fact label="content sha256" value={counter.sha256 ?? "—"} mono />
-        <Fact
-          label="reveal tx"
-          value={trunc(counter.txid, 12, 10)}
-          href={mempoolTxUrl(counter.txid)}
-        />
-        <Fact
-          label="block"
-          value={counter.block.toLocaleString("en-US")}
-          href={mempoolBlockUrl(counter.block)}
-        />
-        <Fact label="position in block" value={String(counter.tx_index)} />
-        <Fact label="inscribed" value={fmtDate(counter.block_time)} />
-        <Fact label="reveal size" value={counter.tx_size ? fmtSize(counter.tx_size) : "—"} />
-        <Fact
-          label="miner fee"
-          value={counter.fee ? `${counter.fee.toLocaleString("en-US")} sat` : "—"}
-        />
-        {/* The rolling hash chains every counter to every counter before it:
-            change one and every number after it stops verifying. */}
-        <Fact label="rolling hash" value={counter.rolling_hash ?? "—"} mono />
-        <Fact
-          label="protocol record"
-          value={`counters.gallery/c/${counter.number}`}
-          href={countersExplorerUrl(counter.number)}
-        />
-        {/* The asset's one unspendable address: anything sent here is burned
-            into it. Derived from the asset name, so it needs no index. */}
-        {teleburn && (
-          <Fact label="teleburn address" value={teleburn} href={mempoolAddressUrl(teleburn)} mono />
-        )}
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------- */
