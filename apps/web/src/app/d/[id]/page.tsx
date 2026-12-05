@@ -66,6 +66,9 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
   if (!d) notFound();
 
   const { counter, listing, live } = d;
+  const numbers = d.numbers?.length ? d.numbers : [counter.number];
+  const first = numbers[0]!;
+  const others = numbers.slice(1);
   const divisible = counter.divisible === 1;
   const t = copy.dispenser;
 
@@ -111,9 +114,34 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
 
         <div className="flex min-w-0 flex-col gap-6">
           <div>
-            <div className="mb-3 flex items-center gap-3">
-              <Meter value={counter.number} size={22} />
-            </div>
+            {/* The asset's first counter number, which is the one it has
+                always had; the rest — reinscriptions, or the pieces a player
+                joins — open behind "+ n more". */}
+            <details className="group mb-3">
+              <summary className="flex cursor-default list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+                <Link href={`/c/${first}`} aria-label={t.counterLink(first)}>
+                  <Meter value={first} size={22} />
+                </Link>
+                {others.length > 0 && (
+                  <span className="cursor-pointer rounded-md border border-line px-2 py-1 font-mono text-[11px] text-dim transition-colors hover:border-copper hover:text-ink group-open:border-copper group-open:text-copper">
+                    {t.moreCounters(others.length)}
+                  </span>
+                )}
+              </summary>
+              {others.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {others.map((n) => (
+                    <Link
+                      key={n}
+                      href={`/c/${n}`}
+                      className="rounded-md border border-line px-2 py-1 font-mono text-[11px] text-dim transition-colors hover:border-copper hover:text-ink"
+                    >
+                      #{n}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </details>
             {/* The asset first, then what this page is about it. */}
             <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-3xl font-semibold text-copper2">
               <span className="min-w-0 break-all">{counter.asset}</span>

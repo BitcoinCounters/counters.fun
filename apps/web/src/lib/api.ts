@@ -184,7 +184,11 @@ export interface DispenserDetail {
   id: string;
   listing: Listing | null;
   live: DispenserLive | null;
+  /** The asset's latest counter — the file the page shows. */
   counter: CounterRow;
+  /** Every counter number on the asset, lowest first. Absent from an API
+   *  older than the page. */
+  numbers?: number[];
 }
 
 export interface Stats {
