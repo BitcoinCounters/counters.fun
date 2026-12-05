@@ -133,12 +133,12 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
           </div>
 
           <div className="rounded-2xl border border-line bg-card p-5">
-            <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-5">
-              <Figure label={t.figures.price} value={fmtAsk(price, "BTC")} />
-              <Figure label={t.figures.perKb} value={fmtPerKb(perKb, "BTC")} tone={perKb === null ? "faint" : "ink"} />
-              <Figure label={t.figures.remaining} value={fmtQty(remaining, divisible)} tone={remaining !== null && big(remaining) <= 0n ? "faint" : "ink"} />
-              <Figure label={t.figures.dispensed} value={live ? live.dispense_count.toLocaleString("en-US") : "—"} />
-              <Figure label={t.figures.status} value={statusWord} tone={status === DISPENSER_OPEN ? "good" : status === DISPENSER_CLOSED ? "faint" : "ink"} />
+            <div className="flex flex-wrap justify-between gap-x-6 gap-y-4">
+              <Figure nowrap label={t.figures.price} value={fmtAsk(price, "BTC")} />
+              <Figure nowrap label={t.figures.perKb} value={fmtPerKb(perKb, "BTC")} tone={perKb === null ? "faint" : "ink"} />
+              <Figure nowrap label={t.figures.remaining} value={fmtQty(remaining, divisible)} tone={remaining !== null && big(remaining) <= 0n ? "faint" : "ink"} />
+              <Figure nowrap label={t.figures.dispensed} value={live ? live.dispense_count.toLocaleString("en-US") : "—"} />
+              <Figure nowrap label={t.figures.status} value={statusWord} tone={status === DISPENSER_OPEN ? "good" : status === DISPENSER_CLOSED ? "faint" : "ink"} />
             </div>
           </div>
 

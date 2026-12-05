@@ -105,7 +105,7 @@ export const copy = {
     /** On an order or a dispenser whose counter has a pool as well. */
     alsoPooled: "also pooled",
     /** On a card or a row: what a kilobyte of the file is valued at. */
-    perKb: "per KB",
+    perKb: "price per KB",
 
     /** Labels the listings as a whole, above the first section's heading.
      *  Names the premise rather than a category: everything below this line
@@ -497,7 +497,7 @@ export const copy = {
     eyebrow: "dispenser",
     figures: {
       price: "price",
-      perKb: "per KB",
+      perKb: "price per KB",
       perLot: "per lot",
       remaining: "remaining",
       dispensed: "dispensed",
