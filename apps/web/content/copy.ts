@@ -596,9 +596,6 @@ export const copy = {
     } as Record<string, string>,
     belowMempoolMin: (min: string) => `Below this node's current mempool minimum of ${min} sat/vB. It would not relay right now.`,
     belowRelayMin: (min: string) => `Below the node's relay minimum of ${min} sat/vB. It would be refused.`,
-    subOne:
-      "Under 1 sat/vB. Nodes on Bitcoin Core 29.1 or newer relay down to 0.1; older nodes drop it, and confirmation can take a long time.",
-    subOneXcpWallet: "XCP Wallet relays through its own backend, which may refuse it; if so, the transaction is retried through this site's node.",
   },
 
   errors: {
