@@ -111,7 +111,7 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
                   </span>
                 )}
                 {/* Everything the asset carries on chain, as on its card. */}
-                <span className="ml-auto font-mono text-[11px] text-faint">
+                <span className="rounded-md border border-line px-2 py-1 font-mono text-[11px] text-dim">
                   {t.totalSize(fmtSize(counter.asset_bytes || counter.size))}
                 </span>
               </summary>
