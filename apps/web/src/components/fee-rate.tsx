@@ -71,7 +71,7 @@ export function useFeeRate(initial = ""): FeeRateState {
   };
 }
 
-export function FeeRateField({ fee, disabled = false, xcpWallet = false }: { fee: FeeRateState; disabled?: boolean; xcpWallet?: boolean }) {
+export function FeeRateField({ fee, disabled = false }: { fee: FeeRateState; disabled?: boolean; /** Unused since the sub-1 sat/vB advisory was removed. */ xcpWallet?: boolean }) {
   const { text, setText, parsed, rate, verdict, context } = fee;
   const presets = context
     ? (["fast", "normal", "economy"] as const)
@@ -86,6 +86,8 @@ export function FeeRateField({ fee, disabled = false, xcpWallet = false }: { fee
     else shown.push({ label: copy.fee.presets[p.key], rate: p.preset.rate });
   }
 
+  // Only what stops the transaction is said here: a rate that cannot be
+  // parsed, or one this node would not relay. Advice is not.
   let note: { tone: "bad" | "gold" | "faint"; text: string } | null = null;
   if (!parsed.ok) {
     note = parsed.reason === "empty" ? null : { tone: "bad", text: copy.fee.invalid[parsed.reason] };
@@ -93,8 +95,6 @@ export function FeeRateField({ fee, disabled = false, xcpWallet = false }: { fee
     note = { tone: "bad", text: copy.fee.belowMempoolMin(formatFeeRate(context.floor.mempoolMin)) };
   } else if (verdict === "below-relay-min" && context) {
     note = { tone: "bad", text: copy.fee.belowRelayMin(formatFeeRate(context.floor.minRelay)) };
-  } else if (rate !== null && rate < 1) {
-    note = { tone: "gold", text: copy.fee.subOne + (xcpWallet ? ` ${copy.fee.subOneXcpWallet}` : "") };
   }
 
   return (
