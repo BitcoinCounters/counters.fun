@@ -28,7 +28,6 @@ import {
   contentUrl,
   dispenserUrl,
   stampUrl,
-  xcpAssetUrl,
 } from "@/lib/constants";
 import { big } from "@counters/core/numeric";
 import { circulatingSupply } from "@counters/core/counter";
@@ -132,6 +131,8 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
   if (!isDisplayable(counter)) notFound();
 
   const pool = counter.pool ? await getPool(String(counter.number)).catch(() => null) : null;
+  const dexOffers = counter.listings.filter((l) => l.kind !== "dispenser");
+  const dispensers = counter.listings.filter((l) => l.kind === "dispenser");
   const change = pctChange(counter.pool?.price ?? null, counter.pool?.price_24h_ago ?? null);
 
   return (
@@ -174,7 +175,8 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
             </p>
           </div>
 
-          {pool ? (
+          {/* A section per venue, and only the venues this counter is on. */}
+          {pool && (
             <PoolPanel
               pool={pool}
               change={change}
@@ -182,18 +184,12 @@ export default async function CounterPage({ params }: { params: Promise<{ id: st
               divisible={counter.divisible === 1}
               perKb={pricePerKb(pool.price, circulatingSupply(counter.supply ?? 0, counter.burned), counter.divisible === 1, counter.asset_bytes ?? counter.size)}
             />
-          ) : (
-            <NoPoolPanel asset={counter.asset} />
           )}
-
-          {/* Under whichever pool panel applied, because it is the weaker
-              offer of the two and a counter can have both. */}
-          {counter.listings.length > 0 && (
-            <OffersPanel
-              listings={counter.listings}
-              asset={counter.asset}
-              divisible={counter.divisible === 1}
-            />
+          {dexOffers.length > 0 && (
+            <OffersPanel label={copy.counter.offers.dex} listings={dexOffers} divisible={counter.divisible === 1} />
+          )}
+          {dispensers.length > 0 && (
+            <OffersPanel label={copy.counter.offers.dispenser} listings={dispensers} divisible={counter.divisible === 1} />
           )}
 
           <Facts
@@ -302,29 +298,11 @@ function PoolPanel({
   );
 }
 
-function NoPoolPanel({ asset }: { asset: string }) {
-  return (
-    <div className="rounded-2xl border border-dashed border-line bg-card/40 p-5">
-      <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-faint">no pool</p>
-      <p className="mb-4 max-w-[52ch] text-sm text-dim">
-        Nobody has opened an XCP pool for this counter. The first deposit sets the price — there is
-        no ratio to match until one exists.
-      </p>
-      <Link
-        href={`/pool/create?asset=${encodeURIComponent(asset)}`}
-        className="inline-block rounded-xl border border-copper bg-copper-ghost px-4 py-2.5 font-mono text-xs uppercase tracking-[0.1em] text-copper2 transition-colors hover:bg-copper hover:text-bg"
-      >
-        create the pool
-      </Link>
-    </div>
-  );
-}
-
 /** How many offers the panel lists before it says how many more there are. */
 const OFFERS_SHOWN = 12;
 
 /**
- * Open orders and dispensers on this counter.
+ * One venue's open offers on this counter: its DEX orders, or its dispensers.
  *
  * Every price here carries its own unit. A dispenser is denominated in BTC, an
  * order in whatever its maker picked, and the pool panel above is in XCP —
@@ -332,12 +310,12 @@ const OFFERS_SHOWN = 12;
  * the rate that would do it is not on this chain.
  */
 function OffersPanel({
+  label,
   listings,
-  asset,
   divisible,
 }: {
+  label: string;
   listings: Listing[];
-  asset: string;
   divisible: boolean;
 }) {
   // Asks come first and cheapest first, so the cut keeps what a buyer came
@@ -349,7 +327,7 @@ function OffersPanel({
     <div className="rounded-2xl border border-line bg-card p-5">
       <div className="mb-4 flex items-baseline justify-between">
         <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-faint">
-          {copy.counter.offers.label}
+          {label}
         </span>
         <span className="font-mono text-[11px] text-faint">
           {copy.counter.offers.meta(listings.length)}
@@ -363,7 +341,7 @@ function OffersPanel({
             <>
               <span className="font-mono text-[10px] uppercase tracking-wider text-faint">
                 {listing.kind === "dispenser"
-                  ? copy.counter.offers.dispenser
+                  ? trunc(listing.source ?? "", 6, 4)
                   : listing.side === "ask"
                     ? copy.counter.offers.ask
                     : copy.counter.offers.bid}
@@ -402,16 +380,6 @@ function OffersPanel({
           {copy.counter.offers.more(listings.length - shown.length)}
         </p>
       )}
-
-      <p className="mt-3 max-w-[52ch] text-xs text-faint">{copy.counter.offers.note}</p>
-      <a
-        href={xcpAssetUrl(asset)}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-2 inline-block font-mono text-[11px] text-copper underline-offset-2 hover:underline"
-      >
-        {copy.counter.offers.venue} →
-      </a>
     </div>
   );
 }

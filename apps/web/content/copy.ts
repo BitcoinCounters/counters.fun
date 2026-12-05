@@ -242,15 +242,13 @@ export const copy = {
      * has no order book and does not take the other side of one.
      */
     offers: {
-      label: "open offers",
+      dex: "dex offers",
       meta: (count: number) => (count === 1 ? "1 on chain" : `${count} on chain`),
       ask: "ask",
       bid: "bid",
       dispenser: "dispenser",
       /** On a dispenser's row: it has a page, with the buy on it. */
       buy: "buy",
-      /** Said once, under the rows. */
-      note: "Listed on Counterparty by their makers, not by this site. A dispenser vends on payment; an order rests until someone takes it.",
       /** Under the rows, when there are more offers than the panel lists. */
       more: (count: number) => `and ${count} more`,
       venue: "see it on xcp.io",
