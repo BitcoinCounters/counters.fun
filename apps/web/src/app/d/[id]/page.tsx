@@ -119,19 +119,14 @@ export default async function DispenserPage({ params }: { params: Promise<{ id: 
               <span className="min-w-0 break-all">{counter.asset}</span>
               <span className="text-[11px] font-normal uppercase tracking-[0.16em] text-faint">{t.eyebrow}</span>
             </h1>
-            <p className="mt-2 text-sm text-dim">
-              {lot
-                ? t.summary(fmtQty(lot.receive, divisible), counter.asset, `${fmtQty(lot.pay, true)} BTC`)
-                : t.summaryListingOnly(fmtAsk(price, "BTC"), counter.asset)}
-            </p>
           </div>
 
           <div className="rounded-2xl border border-line bg-card p-5">
             <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-5">
               <Figure label={t.figures.price} value={fmtAsk(price, "BTC")} />
               <Figure label={t.figures.perKb} value={fmtPerKb(perKb, "BTC")} tone={perKb === null ? "faint" : "ink"} />
-              <Figure label={t.figures.remaining} value={`${fmtQty(remaining, divisible)} ${counter.asset}`} tone={remaining !== null && big(remaining) <= 0n ? "faint" : "ink"} />
-              <Figure label={t.figures.dispensed} value={live ? `${live.dispense_count}×` : "—"} />
+              <Figure label={t.figures.remaining} value={fmtQty(remaining, divisible)} tone={remaining !== null && big(remaining) <= 0n ? "faint" : "ink"} />
+              <Figure label={t.figures.dispensed} value={live ? live.dispense_count.toLocaleString("en-US") : "—"} />
               <Figure label={t.figures.status} value={statusWord} tone={status === DISPENSER_OPEN ? "good" : status === DISPENSER_CLOSED ? "faint" : "ink"} />
             </div>
           </div>
